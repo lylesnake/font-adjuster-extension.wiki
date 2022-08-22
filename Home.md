@@ -1,19 +1,16 @@
-#Font Adjuster Extension Technical Guide
-->Lyle Schwemley
-2022<- 
+# Font Adjuster Extension Technical Guide
+Lyle Schwemley | 
+2022
 
-##Contents
-[TOC]
-
-##Purpose
+## Purpose
 This technical guide documents the Font Adjuster extension, its functionality, code, implementation, and uses. It is provided for the development team and end users of the extension alike to fully understand what the program does and to facilitate troubleshooting of and further updates to the extension. 
 
-##Overview
+## Overview
 The need for a Firefox browser extension that would allow users to adjust font size was identified. A common complaint submitted to the development team was that certain websites utilized fonts that were too small to be easily read by users with accessibility needs. The Font Adjuster extension was developed as a solution for the identified problem. 
 
 Once installed into the web browser, the Font Adjuster extension allows Firefox users to increase or decrease the size of the font on any webpage. It does not store any information about the user. Adjustments to font sizes are made when the user interacts with a popup containing three buttons: one that increases font size, one that decreases font size, and one that returns the font to its default size. 
 
-##Code
+## Code
 This section will identify the code of the Font Adjuster extension for maintenance and troubleshooting purposes. 
 
 The Font Adjuster extension for Firefox requires the following prerequisite knowledge: 
@@ -24,7 +21,7 @@ The Font Adjuster extension for Firefox requires the following prerequisite know
 
 In addition to the above, an HTML editor will be necessary. For this documentation, the open source software Notepad++ was utilized. 
 
-###Organization
+### Organization
 The extension is contained in one archive. See the  Archiving Files Reference Guide  for more information on file archives. The code references other files in the archive, so proper file structure is critical. 
 
 Inside the root of the archive is **manifest.json** and the **assets** folder. The **assets** folder contains all of the files the manifest references. Within the **assets** folder is the **images** folder, which contains the icons for the extension, and the **js** folder, which contains the necessary JavaScript files. The file path is shown below.
@@ -43,14 +40,14 @@ Inside the root of the archive is **manifest.json** and the **assets** folder. T
 	|  |  |  fontsize.js
 	|  |  |  popup.js
 ```
-*Figure 1 - File path* 
+_Figure 1 - File path_
 
 The extension is primarily organized through the manifest. The overall structure of the extension is pictured below. 
 
-->![Structure](https://64.media.tumblr.com/383ca4b2b0155918aec0cb8b8552015f/30f684b09384056e-ce/s1280x1920/e7dfeb4a12f0c54086c6ce3402cf9daa93c32a3f.pnj) <-
-->*Figure 2 - Structure of the Font Adjuster extension*<-
+![Structure](https://64.media.tumblr.com/383ca4b2b0155918aec0cb8b8552015f/30f684b09384056e-ce/s1280x1920/e7dfeb4a12f0c54086c6ce3402cf9daa93c32a3f.pnj) 
+*Figure 2 - Structure of the Font Adjuster extension*
 
-###Manifest.json
+### Manifest.json
 
 All extensions must have a **manifest.json** that contains the metadata needed by the WebExtensions API to know what the extension is, such as the name, version number, description, and the icon used to represent the extension. Name, version, and manifest_version are required keys. Description and icon keys are optional, but it is best practice to include them. In addition to the necessary metadata, **manifest.json** also includes references to **popup.html** and **fontsize.js**. Below is the complete **manifest.json** for the Font Adjuster extension. 
 
@@ -83,7 +80,7 @@ All extensions must have a **manifest.json** that contains the metadata needed b
 See the table below for a description of each key used in the manifest.  
 
 Key | Description
-------: | ------
+------: | :------
 Name   | The title of the extension.
 Version   | The current version of Font Adjuster. 
 Description | A short explanation of the purpose of the extension. It will be displayed in the add-ons database.
@@ -92,9 +89,9 @@ Icons | The number on the left indicates the size in pixels of the icon, and on 
 Browser_action | Enables the use of **popup.html** when the extension button is clicked in Firefox. **default_popup** calls the **popup.html**, and **browser_style** is set to true to allow Firefox to inject the default style of the browser into the popup. 
 Content_scripts | References the code that is injected into web pages in order to modify font size. 
 
-*Table 1 - Description of keys*
+_Table 1 - Description of keys_
 
-###Popup.html 
+### Popup.html 
 The **popup.html** file is what makes the extension visible to the user. It is an HTML file that contains the code for the visuals, description, and buttons in the popup that enable the user to adjust the font size on any webpage. The popup is shown when the extension button is clicked in Firefox because the "browser_action" field in **manifest.json** contains the "default_popup" key with a value "popup.html".
 
 The  `<style></style>`  section of the code is written in CSS and dictates the appearance of the popup. The  `<body></body>`  section of creates the buttons, paragraphs, and heading. 
@@ -152,13 +149,13 @@ Below is the complete **popup.html**.
 	</body>
 </html>
 ```
-*Figure 4 - popup.html* 
+_Figure 4 - popup.html_
 
 Line 49 contains a script reference to **popup.js**. This enables the use of JavaScript in the popup. 
 
-###Popup.js
+### Popup.js
 
-Popup.js is the JavaScript file that gives popup.html file full functionality. The first three lines of the code set the variables that will be used in the script. Lines 4 through 19 query the browser and obtain the URL the user is currently viewing. This is necessary in order for the code to parse the HTML text on the website before the font size can be adjusted. If the code cannot access the URL, it will log an error.
+**Popup.js** is the JavaScript file that gives **popup.html** file full functionality. The first three lines of the code set the variables that will be used in the script. Lines 4 through 19 query the browser and obtain the URL the user is currently viewing. This is necessary in order for the code to parse the HTML text on the website before the font size can be adjusted. If the code cannot access the URL, it will log an error.
 
 ```js
 var test_mode = ('update_url' in browser.runtime.getManifest()) ? false : true; 
@@ -181,7 +178,8 @@ function send_to_content(obj, to_frame) {
 	});
 }
 ```
-*Figure 5 - Set variables and get current URL* 
+
+_Figure 5 - Set variables and get current URL_
 
 Since **popup.html** cannot have any JavaScript in it, the onclick toggle switches have been added to **popup.js** and passed into the HTML file to make the buttons clickable. 
 
@@ -201,9 +199,10 @@ font_color();}, false);
 document.getElementById('bgcolor').addEventListener("input", function() { 
 bg_color();},false);
 ```
-*Figure 6 - Toggle switches* 
 
-###Fontsize.js
+_Figure 6 - Toggle switches_
+
+### Fontsize.js
 
 In order to alter the webpage itself, the **fontsize.js** content script is needed. Using the Document Object Model (DOM), the content script is able to access and change the font size of almost any webpage. The content script, which is referenced in the manifest, is active at document start. 
 
@@ -227,7 +226,8 @@ if (document.readyState === 'interactive') dom_ready = true;
 if (document.readyState === 'complete') dom_ready = 2; 
 var saving_defaults = false; 
 ```
-*Figure 7 - Declare variables* 
+
+_Figure 7 - Declare variables_
 
 After the variables have been declared, the script is ready to call functions. The script uses three functions: `isOnScreen`, `save_defaults`, and `change_fontsize`.
 
@@ -289,7 +289,8 @@ saving_defaults = false;
 return (onScreenEl); 
 } 
 ```
-*Figure 9 - the save_defaults function* 
+
+_Figure 9 - the save_defaults function_
 
 The bulk of the content script is the `change_fontsize` function. This function passes in the button click information in order to increase or decrease the size of the font by a mathematical factor of plus or minus 0.1 * 10, or 10% per click. Once the button has been pressed, the variable "up" or "down" is passed into the function, and the value is calculated and added to the default font size. 
 
@@ -357,7 +358,8 @@ size"] || document.readyState != "complete")
 	}
 } 
 ```
-*Figure 10 - the change_fontsize function* 
+
+_Figure 10 - the change_fontsize function_
 
 The final elements of **fontsize.js** are the listeners. The listeners associate the variables up, down, or default, with the A+, A-, and Default Size buttons, respectively. 
 
@@ -380,11 +382,12 @@ if (test_mode) console.log("DOMContentLoaded");
 setTimeout(function() { dom_ready = true;}, 1000); 
 });
 ```
-*Figure 11 - Event listeners* 
 
-##Implementation
+_Figure 11 - Event listeners_
 
-###Installation
+## Implementation
+
+### Installation
 
 The Font Adjuster browser extension is installed using the same methods as any other Firefox add-on. Click the three lines to the right hand side of the address bar. Then click on Add-ons and Themes in the menu. Alternatively, the keyboard shortcut CTRL + SHIFT + A can be used to open the Add-ons and Themes menu.
 
@@ -396,27 +399,29 @@ Once Font Adjuster has been located, click on it. The home page for it will appe
 
 Firefox will notify the user that the add-on was successfully installed. Click Okay to close the notification. 
 
-###Uninstallation 
+### Uninstallation 
 
 To uninstall the extension, right-click on its icon in the address bar and select Remove Extension in the dropdown menu. Firefox will ask the user to confirm the removal of the extension via a popup. Click the blue Remove button on the popup to complete the uninstallation. 
 
-###Using Font Adjuster
+### Using Font Adjuster
 
 The extension is accessed via a popup that can opened at any time by clicking on the Font Adjuster on the upper right side of the toolbar. 
 
-->![Icon](https://64.media.tumblr.com/8dbab97404aa2d0a096bed7fd0be2833/ffc8df75c78c67bb-b4/s250x400/05d8ba8f2dd663d04abfd3c2b35a6075b017d700.pnj)<- 
-->*Figure 12 - The Font Adjuster icon* <-
+![Icon](https://64.media.tumblr.com/8dbab97404aa2d0a096bed7fd0be2833/ffc8df75c78c67bb-b4/s250x400/05d8ba8f2dd663d04abfd3c2b35a6075b017d700.pnj)<- 
+
+_Figure 12 - The Font Adjuster icon_
 
 The popup contains a heading, three buttons, and instructions on how to use the extension. To increase the font size on a webpage, click the A+ button. To decrease the font size, click the A- button. The font increases or decreases by a factor of 10% per click. Clicking the Default Size button returns the font to its original size. 
 
-->![Popup](https://64.media.tumblr.com/e09584203ee4a4b29f100396edb86e17/ffc8df75c78c67bb-11/s400x600/7695228b30e6ff8784eefffe41417f6fc559fc28.pnj)<-
-->*Figure 13 - The Font Adjuster popup* <-
+![Popup](https://64.media.tumblr.com/e09584203ee4a4b29f100396edb86e17/ffc8df75c78c67bb-11/s400x600/7695228b30e6ff8784eefffe41417f6fc559fc28.pnj)
 
-###Limitations
+_Figure 13 - The Font Adjuster popup_
+
+### Limitations
 
 Font Adjuster is a lightweight extension; it does not store any information about the user or previously visited webpages. This means that every time a page is refreshed, the font will return to its default size. Additionally, if new text appears on the screen, for example in a chatroom, it will appear at its default size. 
 
-##Appendix: Definitions
+## Appendix: Definitions
 
 *Add-on:* A program that can be installed into the browser and allows users to tailor their browsing experience. Different types of add-ons include themes, dictionaries, and extensions.
 
